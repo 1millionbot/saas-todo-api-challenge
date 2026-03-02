@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user_saas
+      POSTGRES_PASSWORD: password_saas
+      POSTGRES_DB: todo_saas_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DB_USER: user_saas
+      DB_PASS: password_saas
+      DB_HOST: db
+      DB_NAME: todo_saas_db
+      DB_PORT: 5432
+      NODE_ENV: production
+    depends_on:
+      - db
